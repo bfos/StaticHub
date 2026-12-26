@@ -54,6 +54,7 @@ function readMetadata(folderName, folderPath) {
     return {
       title: typeof meta.title === 'string' && meta.title.trim() ? meta.title : folderName,
       description: typeof meta.description === 'string' ? meta.description : '',
+      hidden: meta.hidden === true,
     };
   } catch (err) {
     console.warn(`  ! Could not parse ${folderName}/site.json (${err.message}) — using folder name.`);
@@ -62,19 +63,20 @@ function readMetadata(folderName, folderPath) {
 }
 
 /** Collect every site folder under sites/ that contains an index.html. */
-function collectSites() {
-  if (!fs.existsSync(SITES_DIR)) return [];
-  const entries = fs.readdirSync(SITES_DIR, { withFileTypes: true });
+function collectSites(sitesDir = SITES_DIR) {
+  if (!fs.existsSync(sitesDir)) return [];
+  const entries = fs.readdirSync(sitesDir, { withFileTypes: true });
   const sites = [];
 
   for (const dirent of entries) {
     if (!isSiteFolder(dirent)) continue;
 
     const folderName = dirent.name;
-    const folderPath = path.join(SITES_DIR, folderName);
+    const folderPath = path.join(sitesDir, folderName);
     if (!fs.existsSync(path.join(folderPath, 'index.html'))) continue;
 
     const meta = readMetadata(folderName, folderPath);
+    if (meta.hidden) continue; // still served, e.g. an old address that forwards to a new one
     sites.push({ folder: folderName, title: meta.title, description: meta.description });
   }
 

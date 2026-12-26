@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const build = require('../build.js');
@@ -84,4 +86,27 @@ test('relativeRootPath returns "./" for a file in the repo root', () => {
   const root = path.join('C:', 'repo');
 
   assert.equal(build.relativeRootPath(path.join(root, 'index.html'), root), './');
+});
+
+test('a site marked hidden is served but gets no card', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-'));
+  for (const [name, meta] of [['moved', { title: 'Moved', hidden: true }], ['shown', { title: 'Shown' }]]) {
+    fs.mkdirSync(path.join(dir, name));
+    fs.writeFileSync(path.join(dir, name, 'index.html'), '<p>hi</p>');
+    fs.writeFileSync(path.join(dir, name, 'site.json'), JSON.stringify(meta));
+  }
+  assert.deepEqual(build.collectSites(dir).map((s) => s.folder), ['shown']);
+});
+
+test('the old flight tracker addresses open the same trip on the new page', () => {
+  const go = (site, hash) => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'sites', site, 'index.html'), 'utf8');
+    let to;
+    new Function('location', html.match(/<script>([\s\S]*?)<\/script>/)[1])({ hash, replace: (u) => { to = u; } });
+    assert.ok(html.includes('<a href="../flight-checker/#'), 'a plain link for when scripts are off');
+    return to;
+  };
+  assert.equal(go('dr-flight-tracker', ''), '../flight-checker/#dr');
+  assert.equal(go('pvr-flight-tracker', ''), '../flight-checker/#pvr');
+  assert.equal(go('pvr-flight-tracker', '#all-fares'), '../flight-checker/#pvr-all-fares');
 });

@@ -1,4 +1,5 @@
 {
   "title": "MCI → PVR rebook watch",
-  "description": "Hourly price watch on MCI–PVR, 12–17 March 2027, against the refundable fare already booked for three."
+  "description": "Hourly price watch on MCI–PVR, 12–17 March 2027, against the refundable fare already booked for three.",
+  "hidden": true
 }

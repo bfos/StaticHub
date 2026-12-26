@@ -12,7 +12,8 @@ Personal static-site hub. A repo of standalone mini-sites; `build.js` generates 
 
 ## Layout
 - `build.js` — scans `sites/` for subfolders containing an `index.html`. Reads optional
-  `sites/<x>/site.json` `{title, description}` (falls back to folder name). HTML-escapes all
+  `sites/<x>/site.json` `{title, description}` (falls back to folder name). `"hidden": true`
+  serves a site without a card; the two old flight tracker addresses use it to forward to `flight-checker`. HTML-escapes all
   metadata, sorts cards by title, writes root `index.html`. Skips entries starting with `.` or `_`
   and `node_modules`. Renders an empty-state when no sites. Cards link to `./sites/<folder>/`.
   Also **injects the hub overlay** into every deployed site page (see below). Exports its
